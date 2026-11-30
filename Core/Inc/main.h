@@ -66,6 +66,14 @@ void Error_Handler(void);
 #define Sensor_Motion_Pin GPIO_PIN_1
 #define Sensor_Motion_GPIO_Port GPIOB
 #define Sensor_Motion_EXTI_IRQn EXTI1_IRQn
+#define KEY_1_Pin GPIO_PIN_12
+#define KEY_1_GPIO_Port GPIOB
+#define KEY_2_Pin GPIO_PIN_13
+#define KEY_2_GPIO_Port GPIOB
+#define KEY_3_Pin GPIO_PIN_14
+#define KEY_3_GPIO_Port GPIOB
+#define KEY_4_Pin GPIO_PIN_15
+#define KEY_4_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

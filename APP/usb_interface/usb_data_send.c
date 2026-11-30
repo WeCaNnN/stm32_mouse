@@ -4,6 +4,7 @@
 #include "usbd_hid.h"          /* USBD_HID_SendReport */
 #include "usb_device.h"
 #include "sensor.h"            /* sensor_XY_data_get/acc：位移取走与回滚 */
+#include "key_scan.h"
 
 /* 本文件日志标签：必须在 elog.h 之前定义，log_w/e 会自动带上它 */
 #define LOG_TAG     "usb_report"
@@ -25,6 +26,7 @@ typedef char mouse_report_size_check[(sizeof(mouse_report_t) == 6) ? 1 : -1]; /*
 
 static mouse_report_t mouse_report = {0};
 
+static uint8_t key_to_hid_report(uint8_t key_state);
 
 /**
  * @brief 鼠标报文上报任务：打包并发送HID鼠标报文
@@ -37,7 +39,7 @@ void mouse_report_task(void)
     sensor_XY_data_get(&sensor_x,&sensor_y);
 
     //按键
-    mouse_report.buttons = 0;
+    mouse_report.buttons = key_to_hid_report(key_state_get());
     //X Y 位移
     mouse_report.x = sensor_x;
     mouse_report.y = sensor_y;
@@ -55,3 +57,26 @@ void mouse_report_task(void)
     }
 }
 
+static uint8_t key_to_hid_report(uint8_t key_state)
+{
+    uint8_t button_temp = 0;
+
+    if((key_state&KEY_1) != 0)
+    {
+        // dpi 键不处理
+    }
+    else if((key_state&KEY_2) != 0)
+    {
+        button_temp |= BTN_LEFT;
+    }
+    else if((key_state&KEY_3) != 0)
+    {
+        button_temp |= BTN_MIDDLE;
+    }
+    else if((key_state&KEY_4) != 0)
+    {
+        button_temp |= BTN_RIGHT;
+    }
+
+    return button_temp;
+}

@@ -339,7 +339,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F103xB</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy;../Drivers/STM32F1xx_HAL_Driver/Inc;../Drivers/CMSIS/Device/ST/STM32F1xx/Include;../Drivers/CMSIS/Include;../APP;../Middlewares/scheduler;../Middlewares/SEGGER_RTT;../Middlewares/easylogger/inc;../Middlewares/easylogger/src;../Middlewares/easylogger/port;../USB_DEVICE/App;../USB_DEVICE/Target;../Middlewares/ST/STM32_USB_Device_Library/Core/Inc;../Middlewares/ST/STM32_USB_Device_Library/Class/HID/Inc;../APP/usb_interface;..\APP\Sensor;../Middlewares/delay;..\APP\profile</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy;../Drivers/STM32F1xx_HAL_Driver/Inc;../Drivers/CMSIS/Device/ST/STM32F1xx/Include;../Drivers/CMSIS/Include;../APP;../Middlewares/scheduler;../Middlewares/SEGGER_RTT;../Middlewares/easylogger/inc;../Middlewares/easylogger/src;../Middlewares/easylogger/port;../USB_DEVICE/App;../USB_DEVICE/Target;../Middlewares/ST/STM32_USB_Device_Library/Core/Inc;../Middlewares/ST/STM32_USB_Device_Library/Class/HID/Inc;../APP/usb_interface;..\APP\Sensor;../Middlewares/delay;..\APP\profile;..\APP\key</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -797,6 +797,11 @@
               <FileName>profile.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\APP\profile\profile.c</FilePath>
+            </File>
+            <File>
+              <FileName>key_scan.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\APP\key\key_scan.c</FilePath>
             </File>
           </Files>
         </Group>
