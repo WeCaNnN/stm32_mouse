@@ -25,7 +25,7 @@ STM32F103C8T6 + PAW3395 + USB HID 游戏鼠标，手写复刻工程（非复制�
 APP/
   Sensor/     pixart_port.c（PixArt 家族 SPI 传输层）/ paw3395.c（芯片层）/ sensor.c（位移采集门面）
   key/        key_scan.c（按键扫描：移位去抖+稳态掩码+按下沿事件）
-  profile/    profile.c（鼠标参数应用：DEFAULT_DPI、后续 DPI 档位切换）
+  profile/    profile.c（鼠标参数应用：DEFAULT_DPI 档位表、profile_dpi_task 物理键切档）
   usb_interface/ usb_data_send.c（mouse_report_task：打包 6 字节 HID 报文发送）
   user_config.h  调试开关 / USB 描述符宏 / 鼠标参数宏（DEFAULT_DPI）
 Middlewares/  scheduler（毫秒时间片轮询）/ delay（DWT 微秒延时）/ SEGGER_RTT / easylogger
@@ -34,21 +34,22 @@ Core/         CubeMX 生成（main.c 的 USER CODE 区放应用初始化与任�
 MDK-ARM/      Keil 工程（AC5，J-Link）
 ```
 
-## 当前进度（2026-11-30）
+## 当前进度（2026-12-01）
 
 - 阶段1 ✅ PAW3395 驱动全链路（SPI 时序/七步上电/144 步初始化/ID 双校验），烧录通过
 - 阶段2a ✅ 位移采集→USB 上报，光标跟手验收通过
 - 阶段2b ✅ DPI 配置（sensor_dpi_config，先钳 DPI 域再编码，DEFAULT_DPI=1200，提交 750090c）
-- 阶段3 ✅ 按键扫描 + HID 上报（提交 0522a70，烧录验收通过）：key_scan 模块（移位去抖/稳态掩码/按下沿事件）+ usb_data_send.c 的 `key_to_hid_report()` 位映射（KEY_4 不进报文）
-- 阶段3 遗留 ⚠️ **DPI 物理键切档未接线**：`key_event_pop()` 已就绪但无消费方，待接"按下沿 → 档位表循环 → sensor_dpi_config"
+- 阶段3 ✅ 按键扫描 + HID 上报（提交 0522a70，烧录验收通过）：key_scan 模块（移位去抖/稳态掩码/按下沿事件）+ usb_data_send.c 的 `key_to_hid_report()` 位映射（KEY_1=DPI 键不进报文，KEY_2/3/4=左/中/右键）
+- 阶段3 遗留收尾 ✅ **DPI 键切档已接线**（2026-12-01 提交 e4a56d0，烧录验收通过）：profile_dpi_task 10ms 轮询 `key_event_pop() & KEY_1` → 档位表 {400,800,1200,1600}（static const）循环 → sensor_dpi_config
 
 ## 后续开发大纲（用户拍板的顺序）
 
-1. **阶段3 遗留收尾**：DPI 键切档接线——profile 层任务（约 5ms）轮询 `key_event_pop() & KEY_4`，检出按下沿查档位表循环调 `sensor_dpi_config()`（档位表建议 400/800/1200/1600/3200，DEFAULT_DPI=1200 应是表内一档）。
-2. **阶段4 滚轮**：TIM2 编码器模式（PA0/PA1 TI12），5ms 任务读 `(int16_t)CNT` 判向累积，**发送成功才清零**（修参考工程 BUSY 丢格缺陷）。
-3. **阶段5 整合清理**：调试开关收口、注释核对、sensor.c 门面分层整理等。
-4. **真 1kHz 上报管线**（功能全部完善后）：always-armed 管线——任务侧发布快照（PRIMASK 短临界区），USB DataIn 中断重新武装；改动落点 usbd_hid.c（重生成会冲掉，须回查）；动手前先 BusHound 测基线；届时 BUSY 回滚机制退役。
-5. **阶段6 USB 挂起/远程唤醒**：MOTION(PB1 EXTI) 作唤醒源，bmAttributes remote wakeup 位 + SetFeature 授权；挂起用 Sleep 模式；同时处理 usb_report_busy 挂起刷屏与 acc 累加器溢出钳位。
+1. **阶段4 滚轮**：TIM2 编码器模式（PA0/PA1 TI12），5ms 任务读 `(int16_t)CNT` 判向累积，**发送成功才清零**（修参考工程 BUSY 丢格缺陷）。
+2. **阶段5 整合清理**：调试开关收口（含 DPI_EVENT_DEBUG）、注释核对、sensor.c 门面分层整理等。
+3. **真 1kHz 上报管线**（功能全部完善后）：always-armed 管线——任务侧发布快照（PRIMASK 短临界区），USB DataIn 中断重新武装；改动落点 usbd_hid.c（重生成会冲掉，须回查）；动手前先 BusHound 测基线；届时 BUSY 回滚机制退役。
+4. **阶段6 USB 挂起/远程唤醒**：MOTION(PB1 EXTI) 作唤醒源，bmAttributes remote wakeup 位 + SetFeature 授权；挂起用 Sleep 模式；同时处理 usb_report_busy 挂起刷屏与 acc 累加器溢出钳位。
+5. **阶段7 上位机驱动对接**（方向已定 2026-12-01，排期待拍板）：USB vendor 定义（feature report / vendor request）做成**薄传输层**——解析放 usb_interface，只调 profile 的 set/get，不直接摸 sensor；DPI 读回需补 profile_dpi_get；参数掉电保存需 flash 存储规划（F103C8 页擦除 1KB）。
+6. **阶段8 鼠标宏**（方向已定 2026-12-01，排期待拍板）：APP/macro/ 独立模块——状态机（待机/播放）+ 步进时序 + 合成报文注入（播放期间压制真实按键）；宏配置存 profile/flash，事件来自 key 层。**前置依赖：key_event_pop 需改按位清**（现读后整体清零，profile 每 10ms pop 会把 KEY_2/3/4 按下沿顺带清掉；宏介入后多消费方互偷事件，届时重构消费接口）。
 
 ## 硬编码工作规约（每条都有踩坑史）
 
@@ -62,7 +63,7 @@ MDK-ARM/      Keil 工程（AC5，J-Link）
 
 ## 硬件关键信息
 
-- 按键 KEY_1~4 = PB12~15，**按下接地低有效**，MCU 内部上拉（按下=0，掩码=1 需取反映射）。
+- 按键 KEY_1~4 = PB12~15，**按下接地低有效**，MCU 内部上拉（按下=0，掩码=1 需取反映射）。实际功能分配（用户拍板，2026-12-01）：KEY_1=DPI 切档键（不进 HID 报文），KEY_2=左键，KEY_3=中键，KEY_4=右键。
 - PAW3395：VDD ≤2.1V（绝对最大，采购严禁 3.3V 规格）；SPI1 模式 3、9MHz、软件片选 PA4；NRESET=PB0（RC≈100ms）；MOTION=PB1（EXTI 下降沿，阶段6 才启用作唤醒源）。
 - USB：全速，D+ 1.5k 上拉（板上 R23），枚举问题先换线换口再怀疑板子（历史教训）。
 - 调试器 J-Link（JL2CM3）；日志走 RTT。
