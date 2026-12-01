@@ -16,6 +16,8 @@
 
 #define SENSOR_DATA_DEBUG  0
 
+#define DPI_EVENT_DEBUG 0
+
 //usb 描述符配置管理
 #define MY_VID  0x0483
 #define MY_PID  0x1234

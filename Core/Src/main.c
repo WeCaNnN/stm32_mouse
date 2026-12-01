@@ -179,6 +179,7 @@ int main(void)
   scheduler_register(sensor_motion_task, 1);
   scheduler_register(key_scan_task,5);
   scheduler_register(mouse_report_task, 1);
+  scheduler_register(profile_dpi_task, 10);
   /* USER CODE END 2 */
 
   /* Infinite loop */
