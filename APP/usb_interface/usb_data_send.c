@@ -65,15 +65,15 @@ static uint8_t key_to_hid_report(uint8_t key_state)
     {
         // dpi 键不处理
     }
-    else if((key_state&KEY_2) != 0)
+    if((key_state&KEY_2) != 0)
     {
         button_temp |= BTN_LEFT;
     }
-    else if((key_state&KEY_3) != 0)
+    if((key_state&KEY_3) != 0)
     {
         button_temp |= BTN_MIDDLE;
     }
-    else if((key_state&KEY_4) != 0)
+    if((key_state&KEY_4) != 0)
     {
         button_temp |= BTN_RIGHT;
     }
