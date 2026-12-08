@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "spi.h"
+#include "tim.h"
 #include "usb_device.h"
 #include "gpio.h"
 
@@ -37,6 +38,7 @@
 #include "delay.h"
 #include "profile.h"
 #include "key_scan.h"
+#include "wheel.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -162,6 +164,7 @@ int main(void)
   MX_GPIO_Init();
   MX_USB_DEVICE_Init();
   MX_SPI1_Init();
+  MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   delay_init();
   app_log_init();
@@ -173,11 +176,13 @@ int main(void)
     #endif
   }
   mouse_param_init();
+  wheel_init();
   #if LED_PC13_TOGGLE_TEST
   scheduler_register(led_blink_task, LED_BLINK_INTERVAL_MS);
   #endif
   scheduler_register(sensor_motion_task, 1);
   scheduler_register(key_scan_task,5);
+  scheduler_register(wheel_task, 5);
   scheduler_register(mouse_report_task, 1);
   scheduler_register(profile_dpi_task, 10);
   /* USER CODE END 2 */
