@@ -5,6 +5,7 @@
 #include "usb_device.h"
 #include "sensor.h"            /* sensor_XY_data_get/acc：位移取走与回滚 */
 #include "key_scan.h"
+#include "wheel.h"
 
 /* 本文件日志标签：必须在 elog.h 之前定义，log_w/e 会自动带上它 */
 #define LOG_TAG     "usb_report"
@@ -44,7 +45,7 @@ void mouse_report_task(void)
     mouse_report.x = sensor_x;
     mouse_report.y = sensor_y;
     //滚轮
-    mouse_report.wheel = 0;
+    mouse_report.wheel = wheel_data_get();
 
 
     if(USBD_HID_SendReport(&hUsbDeviceFS, (uint8_t *)&mouse_report, sizeof(mouse_report_t)) != USBD_OK)
@@ -54,6 +55,8 @@ void mouse_report_task(void)
         #endif
         //上一包发送未完成，回写xy轴位移累积到下一次
         sensor_XY_data_acc(sensor_x,sensor_y);
+        //滚轮变化量也累加回去
+        wheel_data_acc(mouse_report.wheel);
     }
 }
 
